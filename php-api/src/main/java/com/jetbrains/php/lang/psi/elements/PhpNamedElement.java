@@ -13,79 +13,71 @@
 // limitations under the License.
 package com.jetbrains.php.lang.psi.elements;
 
-import consulo.language.icon.IconDescriptorUpdaters;
-import consulo.ui.image.Image;
 import com.jetbrains.php.lang.PhpLangUtil;
 import com.jetbrains.php.lang.documentation.phpdoc.psi.PhpDocComment;
-import consulo.application.util.function.Processor;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.ast.ASTNode;
+import consulo.language.icon.IconDescriptorUpdaters;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiNameIdentifierOwner;
-import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.Condition;
-import org.jetbrains.annotations.NonNls;
-
+import consulo.ui.image.Image;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
-public interface PhpNamedElement extends PsiNameIdentifierOwner, PhpPsiElement, PhpTypedElement
-{
-	String PS_UNRESERVE_PREFIX = "PS_UNRESERVE_PREFIX_";
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof PhpNamedElement;
+import java.util.function.Predicate;
 
-	@Nullable
-	ASTNode getNameNode();
+public interface PhpNamedElement extends PsiNameIdentifierOwner, PhpPsiElement, PhpTypedElement {
+    String PS_UNRESERVE_PREFIX = "PS_UNRESERVE_PREFIX_";
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof PhpNamedElement;
 
-	@Override
-	@Nonnull
-	@NonNls
-	String getName();
+    @Nullable
+    ASTNode getNameNode();
 
-	/**
-	 * The icon of the element, like PhpStorm's {@code PhpNamedElement#getIcon()}
-	 */
-	@Nonnull
-	default Image getIcon()
-	{
-		return IconDescriptorUpdaters.getIcon(this, 0);
-	}
+    @Override
+    @Nonnull
+    String getName();
 
-	@Nonnull
-	@NonNls
-	default CharSequence getNameCS()
-	{
-		String name = getName();
-		if(name.length() > 0 && name.charAt(0) == '$')
-		{
-			return name.substring(1, name.length());
-		}
-		return name;
-	}
+    /**
+     * The icon of the element, like PhpStorm's {@code PhpNamedElement#getIcon()}
+     */
+    @Nonnull
+    @RequiredReadAction
+    default Image getIcon() {
+        return IconDescriptorUpdaters.getIcon(this, 0);
+    }
 
-	/**
-	 * Doc Comment attached directly to this element, in SAME file
-	 * In most of the cases a stub is returned and a tree remains unmaterialized.
-	 */
-	@Nullable
-	PhpDocComment getDocComment();
+    @Nonnull
+    default CharSequence getNameCS() {
+        String name = getName();
+        if (name.length() > 0 && name.charAt(0) == '$') {
+            return name.substring(1, name.length());
+        }
+        return name;
+    }
 
-	/**
-	 * process inherited from super or provided by other mechanism
-	 *
-	 * @param processor Processor
-	 */
-	void processDocs(Processor<PhpDocComment> processor);
+    /**
+     * Doc Comment attached directly to this element, in SAME file
+     * In most of the cases a stub is returned and a tree remains unmaterialized.
+     */
+    @Nullable
+    PhpDocComment getDocComment();
 
-	@Nonnull
-	default String getFQN()
-	{
-		return PhpLangUtil.toFQN(getNamespaceName(), getName());
-	}
+    /**
+     * process inherited from super or provided by other mechanism
+     *
+     * @param processor Predicate
+     */
+    void processDocs(Predicate<PhpDocComment> processor);
 
-	@Nonnull
-	String getNamespaceName();
+    @Nonnull
+    default String getFQN() {
+        return PhpLangUtil.toFQN(getNamespaceName(), getName());
+    }
 
-	boolean isDeprecated();
+    @Nonnull
+    String getNamespaceName();
 
-	boolean isInternal();
+    boolean isDeprecated();
+
+    boolean isInternal();
 }
