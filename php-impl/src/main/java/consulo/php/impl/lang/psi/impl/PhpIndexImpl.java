@@ -5,7 +5,6 @@ import com.jetbrains.php.lang.psi.elements.*;
 import com.jetbrains.php.lang.psi.resolve.types.PhpType;
 import consulo.annotation.component.ServiceImpl;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Processor;
 import consulo.application.util.matcher.PrefixMatcher;
 import consulo.index.io.ID;
 import consulo.language.psi.PsiElement;
@@ -545,7 +544,7 @@ public class PhpIndexImpl extends PhpIndex
 	}
 
 	@Override
-	public boolean processNestedTraitUsages(PhpClass me, @Nullable Collection<String> visited, Processor<? super PhpClass> processor)
+	public boolean processNestedTraitUsages(PhpClass me, @Nullable Collection<String> visited, Predicate<? super PhpClass> processor)
 	{
 		return true;
 	}

@@ -17,17 +17,17 @@ import com.jetbrains.php.lang.psi.elements.*;
 import com.jetbrains.php.lang.psi.resolve.types.PhpType;
 import consulo.annotation.component.ComponentScope;
 import consulo.annotation.component.ServiceAPI;
-import consulo.application.util.function.Processor;
 import consulo.application.util.matcher.PrefixMatcher;
 import consulo.index.io.ID;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.project.Project;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 @ServiceAPI(ComponentScope.PROJECT)
 public abstract class PhpIndex
@@ -137,11 +137,11 @@ public abstract class PhpIndex
 	 *
 	 * @return false when the processor stopped
 	 */
-	public boolean processAllSubclasses(@Nonnull String fqn, @Nonnull Processor<? super PhpClass> processor)
+	public boolean processAllSubclasses(@Nonnull String fqn, @Nonnull Predicate<? super PhpClass> processor)
 	{
 		for(PhpClass phpClass : getAllSubclasses(fqn))
 		{
-			if(!processor.process(phpClass))
+			if(!processor.test(phpClass))
 			{
 				return false;
 			}
@@ -205,7 +205,7 @@ public abstract class PhpIndex
 	 * @param me      trait to look for
 	 * @param visited cyclic reference prevention
 	 */
-	public abstract boolean processNestedTraitUsages(PhpClass me, @Nullable Collection<String> visited, Processor<? super PhpClass> processor);
+	public abstract boolean processNestedTraitUsages(PhpClass me, @Nullable Collection<String> visited, Predicate<? super PhpClass> processor);
 
 	protected abstract Collection<String> filterKeys(Collection<String> keys, ID id);
 

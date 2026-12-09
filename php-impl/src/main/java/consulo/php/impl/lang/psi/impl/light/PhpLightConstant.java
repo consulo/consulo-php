@@ -2,7 +2,6 @@ package consulo.php.impl.lang.psi.impl.light;
 
 import com.jetbrains.php.lang.PhpLangUtil;
 
-import consulo.application.util.function.Processor;
 import consulo.language.ast.ASTNode;
 import consulo.project.Project;
 import consulo.language.psi.PsiElement;
@@ -16,160 +15,138 @@ import com.jetbrains.php.lang.psi.resolve.types.PhpType;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.language.util.IncorrectOperationException;
-import org.jetbrains.annotations.NonNls;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * @author VISTALL
  * @since 2019-04-15
  */
-public class PhpLightConstant extends LightElement implements Constant
-{
-	private final String myName;
-	private final PhpType myPhpType;
+public class PhpLightConstant extends LightElement implements Constant {
+    private final String myName;
+    private final PhpType myPhpType;
 
-	public PhpLightConstant(Project project, String name, PhpType phpType)
-	{
-		super(PsiManager.getInstance(project), PhpLanguage.INSTANCE);
-		myName = name;
-		myPhpType = phpType;
-	}
+    public PhpLightConstant(Project project, String name, PhpType phpType) {
+        super(PsiManager.getInstance(project), PhpLanguage.INSTANCE);
+        myName = name;
+        myPhpType = phpType;
+    }
 
-	@Nullable
-	@Override
-	public PsiElement getValue()
-	{
-		return null;
-	}
+    @Nullable
+    @Override
+    public PsiElement getValue() {
+        return null;
+    }
 
-	@Override
-	public boolean canNavigateToSource()
-	{
-		return true;
-	}
+    @Override
+    @RequiredReadAction
+    public boolean canNavigateToSource() {
+        return true;
+    }
 
-	@Nullable
-	@Override
-	public String getValuePresentation()
-	{
-		return null;
-	}
+    @Nullable
+    @Override
+    public String getValuePresentation() {
+        return null;
+    }
 
-	@Override
-	public boolean isCaseSensitive()
-	{
-		return false;
-	}
+    @Override
+    public boolean isCaseSensitive() {
+        return false;
+    }
 
-	@Nullable
-	@Override
-	public ASTNode getNameNode()
-	{
-		return null;
-	}
+    @Nullable
+    @Override
+    public ASTNode getNameNode() {
+        return null;
+    }
 
-	@Nullable
-	@Override
-	public PhpDocComment getDocComment()
-	{
-		return null;
-	}
+    @Nullable
+    @Override
+    public PhpDocComment getDocComment() {
+        return null;
+    }
 
-	@Override
-	public String getName()
-	{
-		return myName;
-	}
+    @Override
+    @RequiredReadAction
+    public String getName() {
+        return myName;
+    }
 
-	@Override
-	public void processDocs(Processor<PhpDocComment> processor)
-	{
+    @Override
+    public void processDocs(Predicate<PhpDocComment> processor) {
+    }
 
-	}
+    @Nonnull
+    @Override
+    public String getNamespaceName() {
+        return PhpLangUtil.GLOBAL_NAMESPACE_NAME;
+    }
 
-	@Nonnull
-	@Override
-	public String getNamespaceName()
-	{
-		return PhpLangUtil.GLOBAL_NAMESPACE_NAME;
-	}
+    @Override
+    public boolean isDeprecated() {
+        return false;
+    }
 
-	@Override
-	public boolean isDeprecated()
-	{
-		return false;
-	}
+    @Override
+    public boolean isInternal() {
+        return false;
+    }
 
-	@Override
-	public boolean isInternal()
-	{
-		return false;
-	}
+    @RequiredReadAction
+    @Nullable
+    @Override
+    public PsiElement getNameIdentifier() {
+        return null;
+    }
 
-	@RequiredReadAction
-	@Nullable
-	@Override
-	public PsiElement getNameIdentifier()
-	{
-		return null;
-	}
+    @Override
+    @RequiredWriteAction
+    public PsiElement setName(@Nonnull String name) throws IncorrectOperationException {
+        return null;
+    }
 
-	@RequiredWriteAction
-	@Override
-	public PsiElement setName(@Nonnull @NonNls String name) throws IncorrectOperationException
-	{
-		return null;
-	}
+    @Override
+    public boolean isEquivalentTo(PsiElement another) {
+        if (another instanceof PhpLightConstant lightConst) {
+            if (getNameCS().equals(lightConst.getNameCS())) {
+                return true;
+            }
+        }
+        return super.isEquivalentTo(another);
+    }
 
-	@Override
-	public boolean isEquivalentTo(PsiElement another)
-	{
-		if(another instanceof PhpLightConstant)
-		{
-			if(getNameCS().equals(((PhpLightConstant) another).getNameCS()))
-			{
-				return true;
-			}
-		}
-		return super.isEquivalentTo(another);
-	}
+    @Override
+    @RequiredReadAction
+    public String toString() {
+        return getClass() + ":" + getName();
+    }
 
-	@Override
-	public String toString()
-	{
-		return getClass() + ":" + getName();
-	}
+    @Nonnull
+    @Override
+    public PhpType getType() {
+        return myPhpType;
+    }
 
-	@Nonnull
-	@Override
-	public PhpType getType()
-	{
-		return myPhpType;
-	}
+    @Override
+    public PhpPsiElement getFirstPsiChild() {
+        return null;
+    }
 
-	@Override
-	public PhpPsiElement getFirstPsiChild()
-	{
-		return null;
-	}
+    @Override
+    public PhpPsiElement getNextPsiSibling() {
+        return null;
+    }
 
-	@Override
-	public PhpPsiElement getNextPsiSibling()
-	{
-		return null;
-	}
+    @Override
+    public PhpPsiElement getPrevPsiSibling() {
+        return null;
+    }
 
-	@Override
-	public PhpPsiElement getPrevPsiSibling()
-	{
-		return null;
-	}
-
-	@Override
-	public boolean isWriteAccess()
-	{
-		return false;
-	}
+    @Override
+    public boolean isWriteAccess() {
+        return false;
+    }
 }

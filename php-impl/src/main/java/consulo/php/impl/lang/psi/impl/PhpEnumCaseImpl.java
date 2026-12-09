@@ -13,19 +13,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package consulo.php.impl.lang.psi.impl;
 
 import com.jetbrains.php.lang.documentation.phpdoc.psi.PhpDocComment;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
 import com.jetbrains.php.lang.psi.elements.PhpEnumCase;
-import consulo.application.util.function.Processor;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.ast.ASTNode;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.php.impl.lang.psi.visitors.PhpElementVisitor;
 import consulo.php.lang.lexer.PhpTokenTypes;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * @author VISTALL
@@ -47,6 +48,7 @@ public class PhpEnumCaseImpl extends PhpNamedElementImpl implements PhpEnumCase 
     }
 
     @Override
+    @RequiredReadAction
     public @Nullable PsiElement getValue() {
         PsiElement assign = findChildByType(PhpTokenTypes.opASGN);
         if (assign == null) {
@@ -66,16 +68,17 @@ public class PhpEnumCaseImpl extends PhpNamedElementImpl implements PhpEnumCase 
     }
 
     @Override
+    @RequiredReadAction
     public @Nullable ASTNode getNameNode() {
         PsiElement identifier = getNameIdentifier();
         return identifier == null ? null : identifier.getNode();
     }
 
     @Override
-    public void processDocs(Processor<PhpDocComment> processor) {
+    public void processDocs(Predicate<PhpDocComment> processor) {
         PhpDocComment docComment = getDocComment();
         if (docComment != null) {
-            processor.process(docComment);
+            processor.test(docComment);
         }
     }
 
@@ -90,6 +93,7 @@ public class PhpEnumCaseImpl extends PhpNamedElementImpl implements PhpEnumCase 
     }
 
     @Override
+    @RequiredReadAction
     public String getFQN() {
         PhpClass phpClass = getContainingClass();
         return phpClass == null ? getName() : phpClass.getFQN() + "." + getName();

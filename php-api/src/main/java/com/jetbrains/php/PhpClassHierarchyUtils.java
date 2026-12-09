@@ -15,126 +15,85 @@ package com.jetbrains.php;
 
 import com.jetbrains.php.lang.psi.elements.*;
 import com.jetbrains.php.lang.psi.resolve.types.PhpType;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiElement;
 import consulo.project.Project;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.Condition;
-import consulo.util.lang.ref.Ref;
-
+import consulo.util.lang.ref.SimpleReference;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+
 import java.util.*;
+import java.util.function.Predicate;
 
 public final class PhpClassHierarchyUtils
 {
-	private static final NextElementsAppender<PhpClass> SUPER_CLASS_APPENDER_NOT_AMBIGUITY = new NextElementsAppender<PhpClass>()
-	{
-		@Override
-		public void appendNextElements(@Nonnull PhpClass element, @Nonnull Collection<PhpClass> phpClasses)
+	private static final NextElementsAppender<PhpClass> SUPER_CLASS_APPENDER_NOT_AMBIGUITY = (element, phpClasses) -> {
+		final PhpClass superClass = element.getSuperClass();
+		if(superClass != null)
 		{
-			final PhpClass superClass = element.getSuperClass();
-			if(superClass != null)
+			phpClasses.add(superClass);
+		}
+	};
+	private static final NextElementsAppender<PhpClass> SUPER_CLASS_APPENDER_AMBIGUITY = (element, phpClasses) -> {
+		final String superFQN = element.getSuperFQN();
+		final Project project = element.getProject();
+		final PhpIndex phpIndex = PhpIndex.getInstance(project);
+		phpClasses.addAll(phpIndex.getClassesByFQN(superFQN));
+	};
+	private static final NextElementsAppender<PhpClass> SUPER_INTERFACE_APPENDER_NOT_AMBIGUITY = (element, phpClasses) -> {
+		final PhpIndex phpIndex = PhpIndex.getInstance(element.getProject());
+		final String[] interfaceNames = element.getInterfaceNames();
+		for(String interfaceName : interfaceNames)
+		{
+			final Collection<PhpClass> interfacesByFQN = phpIndex.getInterfacesByFQN(interfaceName);
+			if(interfacesByFQN.size() == 1)
 			{
-				phpClasses.add(superClass);
+				phpClasses.add(interfacesByFQN.iterator().next());
 			}
 		}
 	};
-	private static final NextElementsAppender<PhpClass> SUPER_CLASS_APPENDER_AMBIGUITY = new NextElementsAppender<PhpClass>()
-	{
-		@Override
-		public void appendNextElements(@Nonnull PhpClass element, @Nonnull Collection<PhpClass> phpClasses)
+	private static final NextElementsAppender<PhpClass> SUPER_INTERFACE_APPENDER_AMBIGUITY = (element, phpClasses) -> {
+		final PhpIndex phpIndex = PhpIndex.getInstance(element.getProject());
+		final String[] interfaceNames = element.getInterfaceNames();
+		for(String interfaceName : interfaceNames)
 		{
-			final String superFQN = element.getSuperFQN();
-			final Project project = element.getProject();
-			final PhpIndex phpIndex = PhpIndex.getInstance(project);
-			phpClasses.addAll(phpIndex.getClassesByFQN(superFQN));
-		}
-	};
-	private static final NextElementsAppender<PhpClass> SUPER_INTERFACE_APPENDER_NOT_AMBIGUITY = new NextElementsAppender<PhpClass>()
-	{
-		@Override
-		public void appendNextElements(@Nonnull PhpClass element, @Nonnull Collection<PhpClass> phpClasses)
-		{
-			final PhpIndex phpIndex = PhpIndex.getInstance(element.getProject());
-			final String[] interfaceNames = element.getInterfaceNames();
-			for(String interfaceName : interfaceNames)
-			{
-				final Collection<PhpClass> interfacesByFQN = phpIndex.getInterfacesByFQN(interfaceName);
-				if(interfacesByFQN.size() == 1)
-				{
-					phpClasses.add(interfacesByFQN.iterator().next());
-				}
-			}
-		}
-	};
-	private static final NextElementsAppender<PhpClass> SUPER_INTERFACE_APPENDER_AMBIGUITY = new NextElementsAppender<PhpClass>()
-	{
-		@Override
-		public void appendNextElements(@Nonnull PhpClass element, @Nonnull Collection<PhpClass> phpClasses)
-		{
-			final PhpIndex phpIndex = PhpIndex.getInstance(element.getProject());
-			final String[] interfaceNames = element.getInterfaceNames();
-			for(String interfaceName : interfaceNames)
-			{
-				phpClasses.addAll(phpIndex.getInterfacesByFQN(interfaceName));
-			}
+			phpClasses.addAll(phpIndex.getInterfacesByFQN(interfaceName));
 		}
 	};
 
-	private static final NextElementsAppender<PhpClass> SUPER_TRAIT_APPENDER_NOT_AMBIGUITY = new NextElementsAppender<PhpClass>()
-	{
-		@Override
-		public void appendNextElements(@Nonnull PhpClass element, @Nonnull Collection<PhpClass> phpClasses)
+	private static final NextElementsAppender<PhpClass> SUPER_TRAIT_APPENDER_NOT_AMBIGUITY = (element, phpClasses) -> {
+		final PhpIndex phpIndex = PhpIndex.getInstance(element.getProject());
+		final String[] names = element.getTraitNames();
+		for(String name : names)
 		{
-			final PhpIndex phpIndex = PhpIndex.getInstance(element.getProject());
-			final String[] names = element.getTraitNames();
-			for(String name : names)
+			final Collection<PhpClass> classes = phpIndex.getTraitsByFQN(name);
+			if(classes.size() == 1)
 			{
-				final Collection<PhpClass> classes = phpIndex.getTraitsByFQN(name);
-				if(classes.size() == 1)
-				{
-					phpClasses.add(classes.iterator().next());
-				}
+				phpClasses.add(classes.iterator().next());
 			}
-			ContainerUtil.addAll(phpClasses, element.getMixins());
 		}
+		ContainerUtil.addAll(phpClasses, element.getMixins());
 	};
-	private static final NextElementsAppender<PhpClass> SUPER_TRAIT_APPENDER_AMBIGUITY = new NextElementsAppender<PhpClass>()
-	{
-		@Override
-		public void appendNextElements(@Nonnull PhpClass element, @Nonnull Collection<PhpClass> phpClasses)
+	private static final NextElementsAppender<PhpClass> SUPER_TRAIT_APPENDER_AMBIGUITY = (element, phpClasses) -> {
+		final PhpIndex phpIndex = PhpIndex.getInstance(element.getProject());
+		final String[] names = element.getTraitNames();
+		for(String name : names)
 		{
-			final PhpIndex phpIndex = PhpIndex.getInstance(element.getProject());
-			final String[] names = element.getTraitNames();
-			for(String name : names)
-			{
-				phpClasses.addAll(phpIndex.getTraitsByFQN(name));
-			}
-			ContainerUtil.addAll(phpClasses, element.getMixins());
+			phpClasses.addAll(phpIndex.getTraitsByFQN(name));
 		}
+		ContainerUtil.addAll(phpClasses, element.getMixins());
 	};
 
-	private static final NextElementsAppender<PhpClass> SUPER_APPENDER_NOT_AMBIGUITY = new NextElementsAppender<PhpClass>()
-	{
-		@Override
-		public void appendNextElements(@Nonnull PhpClass element, @Nonnull Collection<PhpClass> phpClasses)
-		{
-			SUPER_TRAIT_APPENDER_NOT_AMBIGUITY.appendNextElements(element, phpClasses);
-			SUPER_CLASS_APPENDER_NOT_AMBIGUITY.appendNextElements(element, phpClasses);
-			SUPER_INTERFACE_APPENDER_NOT_AMBIGUITY.appendNextElements(element, phpClasses);
-		}
+	private static final NextElementsAppender<PhpClass> SUPER_APPENDER_NOT_AMBIGUITY = (element, phpClasses) -> {
+		SUPER_TRAIT_APPENDER_NOT_AMBIGUITY.appendNextElements(element, phpClasses);
+		SUPER_CLASS_APPENDER_NOT_AMBIGUITY.appendNextElements(element, phpClasses);
+		SUPER_INTERFACE_APPENDER_NOT_AMBIGUITY.appendNextElements(element, phpClasses);
 	};
-	private static final NextElementsAppender<PhpClass> SUPER_APPENDER_AMBIGUITY = new NextElementsAppender<PhpClass>()
-	{
-		@Override
-		public void appendNextElements(@Nonnull PhpClass element, @Nonnull Collection<PhpClass> phpClasses)
-		{
-			SUPER_TRAIT_APPENDER_AMBIGUITY.appendNextElements(element, phpClasses);
-			SUPER_CLASS_APPENDER_AMBIGUITY.appendNextElements(element, phpClasses);
-			SUPER_INTERFACE_APPENDER_AMBIGUITY.appendNextElements(element, phpClasses);
-		}
+	private static final NextElementsAppender<PhpClass> SUPER_APPENDER_AMBIGUITY = (element, phpClasses) -> {
+		SUPER_TRAIT_APPENDER_AMBIGUITY.appendNextElements(element, phpClasses);
+		SUPER_CLASS_APPENDER_AMBIGUITY.appendNextElements(element, phpClasses);
+		SUPER_INTERFACE_APPENDER_AMBIGUITY.appendNextElements(element, phpClasses);
 	};
 
 	private PhpClassHierarchyUtils()
@@ -150,7 +109,7 @@ public final class PhpClassHierarchyUtils
 
 	public static <T> void process(@Nonnull final T initialElement,
 								   boolean processSelf,
-								   @Nonnull final Processor<? super T> processor,
+								   @Nonnull final Predicate<? super T> processor,
 								   @Nonnull final NextElementsAppender<T> appender)
 	{
 		final Set<T> processed = new HashSet<>();
@@ -168,7 +127,7 @@ public final class PhpClassHierarchyUtils
 			final T first = processorPool.getFirst();
 			if(processed.add(first))
 			{
-				if(processor.process(first))
+				if(processor.test(first))
 				{
 					appender.appendNextElements(first, processorPool);
 				}
@@ -184,7 +143,7 @@ public final class PhpClassHierarchyUtils
 	public static void processSuperClasses(@Nonnull final PhpClass clazz,
 										   boolean processSelf,
 										   final boolean allowAmbiguity,
-										   @Nonnull final Processor<? super PhpClass> processor)
+										   @Nonnull final Predicate<? super PhpClass> processor)
 	{
 		process(clazz, processSelf, processor, allowAmbiguity ? SUPER_CLASS_APPENDER_AMBIGUITY : SUPER_CLASS_APPENDER_NOT_AMBIGUITY);
 	}
@@ -192,7 +151,7 @@ public final class PhpClassHierarchyUtils
 	public static void processSuperInterfaces(@Nonnull final PhpClass clazz,
 											  boolean processSelf,
 											  final boolean allowAmbiguity,
-											  @Nonnull final Processor<? super PhpClass> processor)
+											  @Nonnull final Predicate<? super PhpClass> processor)
 	{
 		process(clazz, processSelf, processor, allowAmbiguity ? SUPER_INTERFACE_APPENDER_AMBIGUITY : SUPER_INTERFACE_APPENDER_NOT_AMBIGUITY);
 	}
@@ -200,14 +159,14 @@ public final class PhpClassHierarchyUtils
 	public static void processSupers(@Nonnull final PhpClass clazz,
 									 boolean processSelf,
 									 final boolean allowAmbiguity,
-									 @Nonnull final Processor<? super PhpClass> processor)
+									 @Nonnull final Predicate<? super PhpClass> processor)
 	{
 		process(clazz, processSelf, processor, allowAmbiguity ? SUPER_APPENDER_AMBIGUITY : SUPER_APPENDER_NOT_AMBIGUITY);
 	}
 
 	public static boolean isSuperClass(@Nonnull final PhpClass superClass, @Nonnull final PhpClass subClass, boolean allowAmbiguity)
 	{
-		final Ref<Boolean> isSuperClassRef = new Ref<>(false);
+		SimpleReference<Boolean> isSuperClassRef = new SimpleReference<>(false);
 		processSuperClasses(subClass, false, allowAmbiguity, curClass -> {
 			if(classesEqual(curClass, superClass))
 			{
@@ -238,7 +197,7 @@ public final class PhpClassHierarchyUtils
 	private static boolean processMembersInternal(@Nullable final PhpClass phpClass,
 												  @Nonnull Set<? super PhpClass> visited,
 												  @Nullable Map<String, PhpTraitUseRule> conflictResolution, final PhpClass initialClass,
-												  @Nonnull final HierarchyMemberProcessor processor, Condition<PsiElement> condition, boolean processOwnMembersOnly)
+												  @Nonnull final HierarchyMemberProcessor processor, Predicate<PsiElement> condition, boolean processOwnMembersOnly)
 	{
 		if(phpClass == null || !visited.add(phpClass))
 		{
