@@ -14,63 +14,56 @@
 package com.jetbrains.php.lang.psi.elements;
 
 import com.jetbrains.php.lang.parser.PhpElementTypes;
-import consulo.language.psi.PsiElement;
 import com.jetbrains.php.lang.psi.PhpPsiUtil;
-import consulo.util.lang.function.Condition;
-
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.psi.PsiElement;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * Represents both Declaration and Call parameter list.
  */
-public interface ParameterList extends PhpPsiElement
-{
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof ParameterList;
+public interface ParameterList extends PhpPsiElement {
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof ParameterList;
 
-	@Nonnull
-	PsiElement[] getParameters();
+    @Nonnull
+    PsiElement[] getParameters();
 
-	@Nullable
-	default PsiElement getParameter(int index)
-	{
-		PsiElement[] parameters = getParameters();
-		return index >= 0 && index < parameters.length ? parameters[index] : null;
-	}
+    @Nullable
+    default PsiElement getParameter(int index) {
+        PsiElement[] parameters = getParameters();
+        return index >= 0 && index < parameters.length ? parameters[index] : null;
+    }
 
-	/**
-	 * The value of the named argument {@code name: value}, or else the positional argument at the index
-	 */
-	@Nullable
-	default PsiElement getParameter(@Nonnull String name, int index)
-	{
-		int position = 0;
-		PsiElement positional = null;
-		boolean named = false;
-		for(PsiElement child = getFirstChild(); child != null; child = child.getNextSibling())
-		{
-			if(!(child instanceof PhpPsiElement))
-			{
-				continue;
-			}
-			String argumentName = PhpPsiUtil.getArgumentName(child);
-			if(argumentName != null)
-			{
-				named = true;
-				if(name.equals(argumentName))
-				{
-					return child;
-				}
-			}
-			else if(!named && child.getNode().getElementType() != PhpElementTypes.CALLABLE_PLACEHOLDER)
-			{
-				// positional arguments are before the named ones
-				if(position++ == index)
-				{
-					positional = child.getNode().getElementType() == PhpElementTypes.VARIADIC_ARGUMENT ? null : child;
-				}
-			}
-		}
-		return positional;
-	}
+    /**
+     * The value of the named argument {@code name: value}, or else the positional argument at the index
+     */
+    @Nullable
+    @RequiredReadAction
+    default PsiElement getParameter(@Nonnull String name, int index) {
+        int position = 0;
+        PsiElement positional = null;
+        boolean named = false;
+        for (PsiElement child = getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (!(child instanceof PhpPsiElement)) {
+                continue;
+            }
+            String argumentName = PhpPsiUtil.getArgumentName(child);
+            if (argumentName != null) {
+                named = true;
+                if (name.equals(argumentName)) {
+                    return child;
+                }
+            }
+            else if (!named && child.getNode().getElementType() != PhpElementTypes.CALLABLE_PLACEHOLDER) {
+                // positional arguments are before the named ones
+                if (position++ == index) {
+                    positional = child.getNode().getElementType() == PhpElementTypes.VARIADIC_ARGUMENT ? null : child;
+                }
+            }
+        }
+        return positional;
+    }
 }

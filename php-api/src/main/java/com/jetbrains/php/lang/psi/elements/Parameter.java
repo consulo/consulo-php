@@ -13,8 +13,8 @@
 // limitations under the License.
 package com.jetbrains.php.lang.psi.elements;
 
-import com.jetbrains.php.lang.documentation.phpdoc.psi.tags.PhpDocParamTag;
 import com.jetbrains.php.lang.documentation.phpdoc.psi.PhpDocComment;
+import com.jetbrains.php.lang.documentation.phpdoc.psi.tags.PhpDocParamTag;
 import com.jetbrains.php.lang.psi.resolve.types.PhpType;
 import com.jetbrains.php.lang.psi.stubs.PhpParameterStub;
 import consulo.annotation.access.RequiredReadAction;
@@ -22,70 +22,67 @@ import consulo.language.psi.PsiElement;
 import consulo.language.psi.StubBasedPsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.collection.ArrayFactory;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
-public interface Parameter extends PhpNamedElement, RWAccess, StubBasedPsiElement<PhpParameterStub>, PhpAttributesOwner
-{
-	Parameter[] EMPTY_ARRAY = new Parameter[0];
-	/**
-	 * The empty array of PSI parameters which can be reused to avoid unnecessary allocations.
-	 */
-	ArrayFactory<Parameter> ARRAY_FACTORY = count -> count == 0 ? EMPTY_ARRAY : new Parameter[count];
+import java.util.function.Predicate;
 
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof Parameter;
+public interface Parameter extends PhpNamedElement, RWAccess, StubBasedPsiElement<PhpParameterStub>, PhpAttributesOwner {
+    Parameter[] EMPTY_ARRAY = new Parameter[0];
+    /**
+     * The empty array of PSI parameters which can be reused to avoid unnecessary allocations.
+     */
+    ArrayFactory<Parameter> ARRAY_FACTORY = count -> count == 0 ? EMPTY_ARRAY : new Parameter[count];
 
-	boolean isOptional();
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof Parameter;
 
-	@RequiredReadAction
-	boolean isVariadic();
+    boolean isOptional();
 
-	@Override
-	@Nonnull
-	PhpType getDeclaredType();
+    @RequiredReadAction
+    boolean isVariadic();
 
-	@Nonnull
-	PhpType getLocalType();
+    @Override
+    @Nonnull
+    PhpType getDeclaredType();
 
-	/**
-	 * Warning: tree materialisation!
-	 */
-	@Nullable
-	PsiElement getDefaultValue();
+    @Nonnull
+    PhpType getLocalType();
 
-	@Nullable
-	String getDefaultValuePresentation();
+    /**
+     * Warning: tree materialisation!
+     */
+    @Nullable
+    PsiElement getDefaultValue();
 
-	boolean isPassByRef();
+    @Nullable
+    String getDefaultValuePresentation();
 
-	//@Nullable
-	//PhpDocParamTag getDocTag();
+    boolean isPassByRef();
 
-	@Override
-	@Nonnull
-	String getName();
+    //@Nullable
+    //PhpDocParamTag getDocTag();
 
-	/**
-	 * @return the written type: {@code Foo} of {@code Foo $a}, null without a type
-	 */
-	@org.jspecify.annotations.Nullable
-	@RequiredReadAction
-	default PhpTypeDeclaration getTypeDeclaration()
-	{
-		return PsiTreeUtil.getChildOfType(this, PhpTypeDeclaration.class);
-	}
+    @Override
+    @Nonnull
+    String getName();
 
-	/**
-	 * @return the {@code @param} tag of this parameter in the doc comment of its function
-	 */
-	@org.jspecify.annotations.Nullable
-	@RequiredReadAction
-	default PhpDocParamTag getDocTag()
-	{
-		Function function = PsiTreeUtil.getParentOfType(this, Function.class);
-		PhpDocComment docComment = function == null ? null : function.getDocComment();
-		return docComment == null ? null : docComment.getParamTagByName(getName());
-	}
+    /**
+     * @return the written type: {@code Foo} of {@code Foo $a}, null without a type
+     */
+    @org.jspecify.annotations.Nullable
+    @RequiredReadAction
+    default PhpTypeDeclaration getTypeDeclaration() {
+        return PsiTreeUtil.getChildOfType(this, PhpTypeDeclaration.class);
+    }
+
+    /**
+     * @return the {@code @param} tag of this parameter in the doc comment of its function
+     */
+    @org.jspecify.annotations.Nullable
+    @RequiredReadAction
+    default PhpDocParamTag getDocTag() {
+        Function function = PsiTreeUtil.getParentOfType(this, Function.class);
+        PhpDocComment docComment = function == null ? null : function.getDocComment();
+        return docComment == null ? null : docComment.getParamTagByName(getName());
+    }
 }

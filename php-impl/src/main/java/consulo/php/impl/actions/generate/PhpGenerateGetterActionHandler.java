@@ -99,21 +99,17 @@ public class PhpGenerateGetterActionHandler implements CodeInsightActionHandler
 
 	  protected ClassMember[] getAllOriginalMembers(final PhpClass aClass) {
 		List list = GenerateAccessorProviderRegistrar.getEncapsulatableClassMembers(aClass);
-		List list1 = ContainerUtil.findAll(list, new Condition() {
-
-		  public boolean value(EncapsulatableClassMember encapsulatableclassmember) {
-			try {
-			  return generateMemberPrototypes(aClass, encapsulatableclassmember).length > 0;
-			} catch (IncorrectOperationException incorrectoperationexception) {
-			  LOG.error(incorrectoperationexception);
+		List list1 = ContainerUtil.findAll(
+			list,
+			encapsulatableclassmember -> {
+				try {
+					return generateMemberPrototypes(aClass, encapsulatableclassmember).length > 0;
+				} catch (IncorrectOperationException incorrectoperationexception) {
+					LOG.error(incorrectoperationexception);
+				}
+				return false;
 			}
-			return false;
-		  }
-
-		  public boolean value(Object obj) {
-			return value((EncapsulatableClassMember) obj);
-		  }
-		});
+		);
 		return (ClassMember[]) list1.toArray(new ClassMember[list1.size()]);
 	  }
 

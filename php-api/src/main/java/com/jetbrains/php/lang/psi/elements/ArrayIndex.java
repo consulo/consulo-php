@@ -13,12 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * The index of {@code $array[index]}
@@ -26,13 +26,12 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 2026-10-26
  */
-public interface ArrayIndex extends PhpPsiElement
-{
-	Condition<PsiElement> INSTANCEOF = e -> e instanceof ArrayIndex;
+public interface ArrayIndex extends PhpPsiElement {
+    Predicate<PsiElement> INSTANCEOF = e -> e instanceof ArrayIndex;
 
-	/**
-	 * @return the index expression, null for {@code $array[]}
-	 */
-	@Nullable
-	PhpPsiElement getValue();
+    /**
+     * @return the index expression, null for {@code $array[]}
+     */
+    @Nullable
+    PhpPsiElement getValue();
 }

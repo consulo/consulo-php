@@ -14,9 +14,9 @@
 package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
 
-public interface PhpDefine extends Constant
-{
-	Condition<PsiElement> INSTANCEOF = e -> e instanceof PhpDefine;
+import java.util.function.Predicate;
+
+public interface PhpDefine extends Constant {
+    Predicate<PsiElement> INSTANCEOF = e -> e instanceof PhpDefine;
 }

@@ -16,155 +16,154 @@ package com.jetbrains.php.lang.psi.elements;
 import consulo.language.psi.PsiElement;
 import consulo.navigation.NavigationItem;
 import consulo.util.collection.MultiMap;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Predicate;
 
-public interface PhpClass extends PhpNamedElement, PhpElementWithModifier, PhpCallbackElement, NavigationItem, PhpAttributesOwner
-{
-	String CLONE = "__clone";
-	String TO_STRING = "__toString";
-	String CONSTRUCTOR = "__construct";
-	String DESTRUCTOR = "__destruct";
-	String INVOKE = "__invoke";
-	String PARENT = "parent";
-	String SELF = "self";
-	String STATIC = "static";
-	String CLASS = "class";
-	PhpClass[] EMPTY_ARRAY = new PhpClass[0];
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof PhpClass;
-	String ANONYMOUS = "__anonymous@";
+public interface PhpClass extends PhpNamedElement, PhpElementWithModifier, PhpCallbackElement, NavigationItem, PhpAttributesOwner {
+    String CLONE = "__clone";
+    String TO_STRING = "__toString";
+    String CONSTRUCTOR = "__construct";
+    String DESTRUCTOR = "__destruct";
+    String INVOKE = "__invoke";
+    String PARENT = "parent";
+    String SELF = "self";
+    String STATIC = "static";
+    String CLASS = "class";
+    PhpClass[] EMPTY_ARRAY = new PhpClass[0];
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof PhpClass;
+    String ANONYMOUS = "__anonymous@";
 
-	boolean isAnonymous();
+    boolean isAnonymous();
 
-	boolean isInterface();
+    boolean isInterface();
 
-	boolean isAbstract();
+    boolean isAbstract();
 
-	boolean isFinal();
+    boolean isFinal();
 
-	@Nonnull
-	ExtendsList getExtendsList();
+    @Nonnull
+    ExtendsList getExtendsList();
 
-	@Nonnull
-	ImplementsList getImplementsList();
+    @Nonnull
+    ImplementsList getImplementsList();
 
-	@Nullable
-	String getSuperName();
+    @Nullable
+    String getSuperName();
 
-	@Nullable
-	String getSuperFQN();
+    @Nullable
+    String getSuperFQN();
 
-	@Nullable
-	PhpClass getSuperClass();
+    @Nullable
+    PhpClass getSuperClass();
 
-	@Nonnull
-	String[] getInterfaceNames();
+    @Nonnull
+    String[] getInterfaceNames();
 
-	PhpClass[] getImplementedInterfaces();
+    PhpClass[] getImplementedInterfaces();
 
-	boolean hasTraitUses();
+    boolean hasTraitUses();
 
-	@Nonnull
-	String[] getTraitNames();
+    @Nonnull
+    String[] getTraitNames();
 
-	PhpClass[] getTraits();
+    PhpClass[] getTraits();
 
-	String[] getMixinNames();
+    String[] getMixinNames();
 
-	PhpClass[] getMixins();
+    PhpClass[] getMixins();
 
-	PhpClass[] getSupers();
+    PhpClass[] getSupers();
 
-	/**
-	 * Heavy, looks across hierarchy. Try getOwnFields() & PhpClassHierarchyUtils.processFields(), findFieldByName
-	 */
-	Collection<Field> getFields();
+    /**
+     * Heavy, looks across hierarchy. Try getOwnFields() & PhpClassHierarchyUtils.processFields(), findFieldByName
+     */
+    Collection<Field> getFields();
 
-	/**
-	 * Try PhpClassHierarchyUtils.processFields(), findFieldByName
-	 */
-	Field[] getOwnFields();
+    /**
+     * Try PhpClassHierarchyUtils.processFields(), findFieldByName
+     */
+    Field[] getOwnFields();
 
-	@Nonnull
-	MultiMap<CharSequence, Field> getOwnFieldMap();
+    @Nonnull
+    MultiMap<CharSequence, Field> getOwnFieldMap();
 
-	/**
-	 * Heavy, looks across hierarchy. Result order unpredicted.
-	 * Try getOwnMethods(), PhpClassHierarchyUtils.processMethods(), findMethodByName
-	 */
-	Collection<Method> getMethods();
+    /**
+     * Heavy, looks across hierarchy. Result order unpredicted.
+     * Try getOwnMethods(), PhpClassHierarchyUtils.processMethods(), findMethodByName
+     */
+    Collection<Method> getMethods();
 
-	/**
-	 * Try PhpClassHierarchyUtils.processMethods(), findMethodByName
-	 *
-	 * @return only methods from the current class without traversing supers
-	 * <p>
-	 * See {@link PhpClass#getOwnMethodsMap()}
-	 */
-	Method[] getOwnMethods();
+    /**
+     * Try PhpClassHierarchyUtils.processMethods(), findMethodByName
+     *
+     * @return only methods from the current class without traversing supers
+     * <p>
+     * See {@link PhpClass#getOwnMethodsMap()}
+     */
+    Method[] getOwnMethods();
 
-	/**
-	 * @return only methods from the current class without traversing supers
-	 * <br/><br/>
-	 * The real methods will be returned first then @methods.
-	 * If both exist, @method is rudimentary and must be shown as a duplicate declaration. Resolve, completion, and refactorings must choose the
-	 * real method because it is used in the code and @method is a descriptive annotation for magic methods (for example, __call).
-	 */
-	@Nonnull
-	MultiMap<CharSequence, Method> getOwnMethodsMap();
+    /**
+     * @return only methods from the current class without traversing supers
+     * <br/><br/>
+     * The real methods will be returned first then @methods.
+     * If both exist, @method is rudimentary and must be shown as a duplicate declaration. Resolve, completion, and refactorings must choose the
+     * real method because it is used in the code and @method is a descriptive annotation for magic methods (for example, __call).
+     */
+    @Nonnull
+    MultiMap<CharSequence, Method> getOwnMethodsMap();
 
-	boolean hasOwnStaticMembers();
+    boolean hasOwnStaticMembers();
 
-	boolean hasStaticMembers();
+    boolean hasStaticMembers();
 
-	@Nullable
-	Method getConstructor();
+    @Nullable
+    Method getConstructor();
 
-	@Nullable
-	Method findMethodByName(@Nullable CharSequence name);
+    @Nullable
+    Method findMethodByName(@Nullable CharSequence name);
 
-	@Nullable
-	Method findOwnMethodByName(@Nullable CharSequence name);
+    @Nullable
+    Method findOwnMethodByName(@Nullable CharSequence name);
 
-	@Nullable
-	Field findFieldByName(@Nullable CharSequence name, boolean findConstant);
+    @Nullable
+    Field findFieldByName(@Nullable CharSequence name, boolean findConstant);
 
-	@Nullable
-	Field findOwnFieldByName(@Nullable CharSequence name, boolean findConstant);
+    @Nullable
+    Field findOwnFieldByName(@Nullable CharSequence name, boolean findConstant);
 
-	boolean hasMethodTags();
+    boolean hasMethodTags();
 
-	boolean hasPropertyTags();
+    boolean hasPropertyTags();
 
-	boolean hasConstructorFields();
+    boolean hasConstructorFields();
 
-	@Nullable
-	Method getOwnConstructor();
+    @Nullable
+    Method getOwnConstructor();
 
-	boolean isTrait();
+    boolean isTrait();
 
-	/**
-	 * PHP 8.1 {@code enum}
-	 */
-	boolean isEnum();
+    /**
+     * PHP 8.1 {@code enum}
+     */
+    boolean isEnum();
 
-	/**
-	 * PHP 8.2 {@code readonly class}
-	 */
-	boolean isReadonly();
+    /**
+     * PHP 8.2 {@code readonly class}
+     */
+    boolean isReadonly();
 
-	/**
-	 * @return own cases of an enum
-	 */
-	@Nonnull
-	Collection<PhpEnumCase> getEnumCases();
+    /**
+     * @return own cases of an enum
+     */
+    @Nonnull
+    Collection<PhpEnumCase> getEnumCases();
 
-	List<PhpTraitUseRule> getTraitUseRules();
+    List<PhpTraitUseRule> getTraitUseRules();
 
-	@Nonnull
-	String getPresentableFQN();
+    @Nonnull
+    String getPresentableFQN();
 }

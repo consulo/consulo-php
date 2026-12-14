@@ -13,14 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.jetbrains.php.lang.psi.elements;
 
 import consulo.annotation.access.RequiredReadAction;
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * A type written in code: of a parameter, a property ({@link PhpFieldType}), a function ({@link PhpReturnType}), a class constant or the
@@ -29,19 +28,18 @@ import java.util.List;
  * @author VISTALL
  * @since 2026-10-26
  */
-public interface PhpTypeDeclaration extends PhpPsiElement, PhpTypedElement
-{
-	Condition<PsiElement> INSTANCEOF = e -> e instanceof PhpTypeDeclaration;
+public interface PhpTypeDeclaration extends PhpPsiElement, PhpTypedElement {
+    Predicate<PsiElement> INSTANCEOF = e -> e instanceof PhpTypeDeclaration;
 
-	/**
-	 * @return the parts of the type, built-in types included: {@code ?Foo} has {@code Foo}, {@code int|Bar} has {@code int} and {@code Bar}
-	 */
-	@RequiredReadAction
-	List<ClassReference> getClassReferences();
+    /**
+     * @return the parts of the type, built-in types included: {@code ?Foo} has {@code Foo}, {@code int|Bar} has {@code int} and {@code Bar}
+     */
+    @RequiredReadAction
+    List<ClassReference> getClassReferences();
 
-	/**
-	 * @return true for {@code ?Foo} and unions with {@code null}
-	 */
-	@RequiredReadAction
-	boolean isNullable();
+    /**
+     * @return true for {@code ?Foo} and unions with {@code null}
+     */
+    @RequiredReadAction
+    boolean isNullable();
 }

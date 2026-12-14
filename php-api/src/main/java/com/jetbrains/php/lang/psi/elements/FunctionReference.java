@@ -14,10 +14,9 @@
 package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiPolyVariantReference;
-import consulo.util.lang.function.Condition;
 
-public interface FunctionReference extends PsiPolyVariantReference, PhpReference, PhpExpression, ParameterListOwner
-{
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof FunctionReference;
+import java.util.function.Predicate;
+
+public interface FunctionReference extends PhpReference, PhpExpression, ParameterListOwner {
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof FunctionReference;
 }

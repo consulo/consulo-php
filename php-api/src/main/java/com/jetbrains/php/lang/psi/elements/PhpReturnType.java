@@ -15,18 +15,17 @@ package com.jetbrains.php.lang.psi.elements;
 
 import consulo.annotation.access.RequiredReadAction;
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nonnull;
 
-public interface PhpReturnType extends PhpTypeDeclaration
-{
-	Condition<PsiElement> INSTANCEOF = e -> e instanceof PhpReturnType;
+import java.util.function.Predicate;
 
-	@Nonnull
-	@RequiredReadAction
-	ClassReference getClassReference();
+public interface PhpReturnType extends PhpTypeDeclaration {
+    Predicate<PsiElement> INSTANCEOF = e -> e instanceof PhpReturnType;
 
-	@RequiredReadAction
-	boolean isNullable();
+    @Nonnull
+    @RequiredReadAction
+    ClassReference getClassReference();
+
+    @RequiredReadAction
+    boolean isNullable();
 }
