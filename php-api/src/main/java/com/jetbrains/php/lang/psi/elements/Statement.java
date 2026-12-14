@@ -14,9 +14,9 @@
 package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
 
-public interface Statement extends PhpPsiElement
-{
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof Statement;
+import java.util.function.Predicate;
+
+public interface Statement extends PhpPsiElement {
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof Statement;
 }

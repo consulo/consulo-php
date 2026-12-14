@@ -17,24 +17,22 @@ import com.jetbrains.php.codeInsight.PhpScopeHolder;
 import com.jetbrains.php.lang.psi.stubs.PhpNamespaceStub;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.StubBasedPsiElement;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
-public interface PhpNamespace extends PhpNamedElement, StubBasedPsiElement<PhpNamespaceStub>, PhpScopeHolder
-{
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof PhpNamespace;
+import java.util.function.Predicate;
 
-	@Nullable
-	GroupStatement getStatements();
+public interface PhpNamespace extends PhpNamedElement, StubBasedPsiElement<PhpNamespaceStub>, PhpScopeHolder {
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof PhpNamespace;
 
-	@Nonnull
-	default String getParentNamespaceName()
-	{
-		// TODO [VISTALL] impl this
-		return "";
-	}
+    @Nullable
+    GroupStatement getStatements();
 
-	boolean isBraced();
+    @Nonnull
+    default String getParentNamespaceName() {
+        // TODO [VISTALL] impl this
+        return "";
+    }
+
+    boolean isBraced();
 }

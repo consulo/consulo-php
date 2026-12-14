@@ -13,13 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.jetbrains.php.lang.documentation.phpdoc.psi.tags;
 
 import com.jetbrains.php.lang.documentation.phpdoc.psi.PhpDocPsiElement;
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
 import jakarta.annotation.Nonnull;
+
+import java.util.function.Predicate;
 
 /**
  * {@code @name value} of a PHPDoc comment; annotations ({@code @Name(...)}) included.
@@ -27,19 +27,19 @@ import jakarta.annotation.Nonnull;
  * @author VISTALL
  * @since 2026-10-25
  */
-public interface PhpDocTag extends PhpDocPsiElement
-{
-	Condition<PsiElement> INSTANCEOF = e -> e instanceof PhpDocTag;
+public interface PhpDocTag extends PhpDocPsiElement {
+    Predicate<PsiElement> INSTANCEOF = e -> e instanceof PhpDocTag;
 
-	/**
-	 * @return tag name with {@code @}: {@code @param}, {@code @ORM\\Column}
-	 */
-	@Nonnull
-	String getName();
+    /**
+     * @return tag name with {@code @}: {@code @param}, {@code @ORM\\Column}
+     */
+    @Nonnull
+    @Override
+    String getName();
 
-	/**
-	 * @return text after the tag name, leading asterisks removed and whitespace collapsed
-	 */
-	@Nonnull
-	String getTagValue();
+    /**
+     * @return text after the tag name, leading asterisks removed and whitespace collapsed
+     */
+    @Nonnull
+    String getTagValue();
 }

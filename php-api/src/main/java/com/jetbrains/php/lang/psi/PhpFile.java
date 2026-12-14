@@ -20,16 +20,15 @@ import consulo.application.util.Queryable;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.util.collection.MultiMap;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nonnull;
 
-public interface PhpFile extends PsiFile, Queryable, PhpPsiElement, PhpScopeHolder
-{
-	Condition<PsiElement> INSTANCEOF = e -> e instanceof PhpFile;
+import java.util.function.Predicate;
 
-	@Nonnull
-	MultiMap<String, PhpNamedElement> getTopLevelDefs();
+public interface PhpFile extends PsiFile, Queryable, PhpPsiElement, PhpScopeHolder {
+    Predicate<PsiElement> INSTANCEOF = e -> e instanceof PhpFile;
 
-	String getMainNamespaceName();
+    @Nonnull
+    MultiMap<String, PhpNamedElement> getTopLevelDefs();
+
+    String getMainNamespaceName();
 }

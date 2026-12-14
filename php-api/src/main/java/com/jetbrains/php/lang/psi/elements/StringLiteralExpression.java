@@ -17,25 +17,25 @@ import consulo.document.util.TextRange;
 import consulo.language.psi.ContributedReferenceHost;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiLanguageInjectionHost;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
-public interface StringLiteralExpression extends PsiLanguageInjectionHost, PhpExpression, ContributedReferenceHost
-{
-	Condition<PsiElement> INSTANCEOF = e -> e instanceof StringLiteralExpression;
+import java.util.function.Predicate;
 
-	@Nonnull
-	TextRange getValueRange();
+public interface StringLiteralExpression extends PsiLanguageInjectionHost, PhpExpression, ContributedReferenceHost {
+    Predicate<PsiElement> INSTANCEOF = e -> e instanceof StringLiteralExpression;
 
-	@Nonnull
-	String getContents();
+    @Nonnull
+    TextRange getValueRange();
 
-	@Nullable
-	String getName();
+    @Nonnull
+    String getContents();
 
-	boolean isHeredoc();
+    @Nullable
+    @Override
+    String getName();
 
-	boolean isSingleQuote();
+    boolean isHeredoc();
+
+    boolean isSingleQuote();
 }

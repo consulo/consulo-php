@@ -15,37 +15,33 @@ package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
 import consulo.util.collection.ArrayFactory;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nullable;
 
-public interface Method extends PhpClassMember, Function
-{
-	enum MethodType
-	{
-		CONSTRUCTOR,
-		REGULAR_METHOD,
-		UNDEFINED
-	}
+import java.util.function.Predicate;
 
-	Method[] EMPTY = new Method[0];
-	ArrayFactory<Method> ARRAY_FACTORY = count -> count == 0 ? EMPTY : new Method[count];
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof Method;
+public interface Method extends PhpClassMember, Function {
+    enum MethodType {
+        CONSTRUCTOR,
+        REGULAR_METHOD,
+        UNDEFINED
+    }
 
+    Method[] EMPTY = new Method[0];
+    ArrayFactory<Method> ARRAY_FACTORY = count -> count == 0 ? EMPTY : new Method[count];
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof Method;
 
-	@Nullable
-	MethodType getMethodType(boolean allowAmbiguity);
+    @Nullable
+    MethodType getMethodType(boolean allowAmbiguity);
 
-	boolean isStatic();
+    boolean isStatic();
 
-	boolean isFinal();
+    boolean isFinal();
 
-	boolean isAbstract();
+    boolean isAbstract();
 
-	default boolean isReturningByReference()
-	{
-		return false;
-	}
+    default boolean isReturningByReference() {
+        return false;
+    }
 
-	PhpModifier.Access getAccess();
+    PhpModifier.Access getAccess();
 }

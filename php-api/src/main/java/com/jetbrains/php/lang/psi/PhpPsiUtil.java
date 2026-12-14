@@ -27,12 +27,12 @@ import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.util.lang.function.Condition;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * PSI navigation helpers in the shape of PhpStorm's {@code PhpPsiUtil}.
@@ -53,17 +53,17 @@ public final class PhpPsiUtil
 	@RequiredReadAction
 	public static List<PhpClass> findAllClasses(@Nonnull PhpFile file)
 	{
-		return findClasses(file, Condition.TRUE);
+		return findClasses(file, c -> true);
 	}
 
 	@Nonnull
 	@RequiredReadAction
-	public static List<PhpClass> findClasses(@Nonnull PhpFile file, @Nonnull Condition<? super PhpClass> condition)
+	public static List<PhpClass> findClasses(@Nonnull PhpFile file, @Nonnull Predicate<? super PhpClass> condition)
 	{
 		List<PhpClass> result = new ArrayList<>();
 		for(PhpClass phpClass : PsiTreeUtil.findChildrenOfType(file, PhpClass.class))
 		{
-			if(!phpClass.isAnonymous() && condition.value(phpClass))
+			if(!phpClass.isAnonymous() && condition.test(phpClass))
 			{
 				result.add(phpClass);
 			}
@@ -100,8 +100,9 @@ public final class PhpPsiUtil
 	 * First child (including leaves) matching the condition
 	 */
 	@Nullable
+	@RequiredReadAction
 	@SuppressWarnings("unchecked")
-	public static <T extends PsiElement> T getChildByCondition(@Nullable PsiElement element, @Nonnull Condition<? super PsiElement> condition)
+	public static <T extends PsiElement> T getChildByCondition(@Nullable PsiElement element, @Nonnull Predicate<? super PsiElement> condition)
 	{
 		if(element == null)
 		{
@@ -109,7 +110,7 @@ public final class PhpPsiUtil
 		}
 		for(PsiElement child = element.getFirstChild(); child != null; child = child.getNextSibling())
 		{
-			if(condition.value(child))
+			if(condition.test(child))
 			{
 				return (T) child;
 			}
@@ -118,18 +119,21 @@ public final class PhpPsiUtil
 	}
 
 	@Nullable
+	@RequiredReadAction
 	public static <T extends PsiElement> T getChildOfClass(@Nullable PsiElement element, @Nonnull Class<T> aClass)
 	{
 		return getChildByCondition(element, aClass::isInstance);
 	}
 
 	@Nullable
+	@RequiredReadAction
 	public static <T extends PsiElement> T getChildOfType(@Nullable PsiElement element, @Nonnull IElementType type)
 	{
 		return getChildByCondition(element, child -> isOfType(child, type));
 	}
 
 	@Nullable
+	@RequiredReadAction
 	public static <T extends PsiElement> T getChildOfType(@Nullable PsiElement element, @Nonnull TokenSet types)
 	{
 		return getChildByCondition(element, child -> isOfType(child, types));
@@ -139,8 +143,9 @@ public final class PhpPsiUtil
 	 * Direct children (including leaves) matching the condition
 	 */
 	@Nonnull
+	@RequiredReadAction
 	@SuppressWarnings("unchecked")
-	public static <T extends PsiElement> List<T> getChildren(@Nullable PsiElement element, @Nonnull Condition<? super PsiElement> condition)
+	public static <T extends PsiElement> List<T> getChildren(@Nullable PsiElement element, @Nonnull Predicate<? super PsiElement> condition)
 	{
 		if(element == null)
 		{
@@ -149,7 +154,7 @@ public final class PhpPsiUtil
 		List<T> result = new ArrayList<>();
 		for(PsiElement child = element.getFirstChild(); child != null; child = child.getNextSibling())
 		{
-			if(condition.value(child))
+			if(condition.test(child))
 			{
 				result.add((T) child);
 			}
@@ -161,14 +166,15 @@ public final class PhpPsiUtil
 	 * First following sibling that does NOT match {@code skip}
 	 */
 	@Nullable
-	public static PsiElement getNextSibling(@Nullable PsiElement element, @Nonnull Condition<? super PsiElement> skip)
+	@RequiredReadAction
+	public static PsiElement getNextSibling(@Nullable PsiElement element, @Nonnull Predicate<? super PsiElement> skip)
 	{
 		if(element == null)
 		{
 			return null;
 		}
 		PsiElement sibling = element.getNextSibling();
-		while(sibling != null && skip.value(sibling))
+		while(sibling != null && skip.test(sibling))
 		{
 			sibling = sibling.getNextSibling();
 		}
@@ -179,14 +185,15 @@ public final class PhpPsiUtil
 	 * First preceding sibling that does NOT match {@code skip}
 	 */
 	@Nullable
-	public static PsiElement getPrevSibling(@Nullable PsiElement element, @Nonnull Condition<? super PsiElement> skip)
+	@RequiredReadAction
+	public static PsiElement getPrevSibling(@Nullable PsiElement element, @Nonnull Predicate<? super PsiElement> skip)
 	{
 		if(element == null)
 		{
 			return null;
 		}
 		PsiElement sibling = element.getPrevSibling();
-		while(sibling != null && skip.value(sibling))
+		while(sibling != null && skip.test(sibling))
 		{
 			sibling = sibling.getPrevSibling();
 		}
@@ -198,6 +205,7 @@ public final class PhpPsiUtil
 	 * in the parameter list
 	 */
 	@Nullable
+	@RequiredReadAction
 	public static String getArgumentName(@Nonnull PsiElement argument)
 	{
 		PsiElement colon = getPrevSiblingIgnoreWhitespace(argument, true);
@@ -210,12 +218,14 @@ public final class PhpPsiUtil
 	}
 
 	@Nullable
+	@RequiredReadAction
 	public static PsiElement getNextSiblingIgnoreWhitespace(@Nullable PsiElement element, boolean ignoreComments)
 	{
 		return getNextSibling(element, sibling -> isWhitespaceOrComment(sibling, ignoreComments));
 	}
 
 	@Nullable
+	@RequiredReadAction
 	public static PsiElement getPrevSiblingIgnoreWhitespace(@Nullable PsiElement element, boolean ignoreComments)
 	{
 		return getPrevSibling(element, sibling -> isWhitespaceOrComment(sibling, ignoreComments));
@@ -230,17 +240,17 @@ public final class PhpPsiUtil
 	@SuppressWarnings("unchecked")
 	public static <T extends PsiElement> T getParentByCondition(@Nullable PsiElement element,
 																boolean strict,
-																@Nonnull Condition<? super PsiElement> condition,
-																@Nullable Condition<? super PsiElement> stop)
+																@Nonnull Predicate<? super PsiElement> condition,
+																@Nullable Predicate<? super PsiElement> stop)
 	{
 		PsiElement current = strict && element != null ? element.getParent() : element;
 		while(current != null)
 		{
-			if(condition.value(current))
+			if(condition.test(current))
 			{
 				return (T) current;
 			}
-			if(current instanceof PsiFile || stop != null && stop.value(current))
+			if(current instanceof PsiFile || stop != null && stop.test(current))
 			{
 				return null;
 			}
@@ -250,7 +260,7 @@ public final class PhpPsiUtil
 	}
 
 	@Nullable
-	public static <T extends PsiElement> T getParentByCondition(@Nullable PsiElement element, @Nonnull Condition<? super PsiElement> condition)
+	public static <T extends PsiElement> T getParentByCondition(@Nullable PsiElement element, @Nonnull Predicate<? super PsiElement> condition)
 	{
 		return getParentByCondition(element, true, condition, null);
 	}

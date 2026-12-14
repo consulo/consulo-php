@@ -16,28 +16,26 @@ package com.jetbrains.php.codeInsight;
 import com.jetbrains.php.codeInsight.controlFlow.PhpControlFlow;
 import com.jetbrains.php.lang.psi.elements.PhpPsiElement;
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nonnull;
+
 import java.util.Collections;
 import java.util.Set;
+import java.util.function.Predicate;
 
-public interface PhpScopeHolder extends PhpPsiElement
-{
-	Condition<PsiElement> INSTANCE_OF = e -> e instanceof PhpScopeHolder;
+public interface PhpScopeHolder extends PhpPsiElement {
+    Predicate<PsiElement> INSTANCE_OF = e -> e instanceof PhpScopeHolder;
 
-	/**
-	 * Control flow of the statements of this scope, nested functions, closures and classes excluded
-	 */
-	@Nonnull
-	PhpControlFlow getControlFlow();
+    /**
+     * Control flow of the statements of this scope, nested functions, closures and classes excluded
+     */
+    @Nonnull
+    PhpControlFlow getControlFlow();
 
-	@Nonnull
-	default Set<CharSequence> getPredefinedVariables()
-	{
-		return Collections.emptySet();
-	}
+    @Nonnull
+    default Set<CharSequence> getPredefinedVariables() {
+        return Collections.emptySet();
+    }
 
-	//@NotNull
-	//PhpScope getScope();
+    //@NotNull
+    //PhpScope getScope();
 }

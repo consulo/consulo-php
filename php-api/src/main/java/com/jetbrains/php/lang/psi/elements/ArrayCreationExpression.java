@@ -14,16 +14,15 @@
 package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nonnull;
 
-public interface ArrayCreationExpression extends PhpExpression
-{
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof ArrayCreationExpression;
+import java.util.function.Predicate;
 
-	boolean isShortSyntax();
+public interface ArrayCreationExpression extends PhpExpression {
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof ArrayCreationExpression;
 
-	@Nonnull
-	Iterable<ArrayHashElement> getHashElements();
+    boolean isShortSyntax();
+
+    @Nonnull
+    Iterable<ArrayHashElement> getHashElements();
 }

@@ -15,43 +15,42 @@ package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
 import consulo.util.collection.ArrayFactory;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * This is actually a method reference.
  * Should be a method definition proxy
  * Name is alias.
  */
-public interface PhpTraitUseRule extends PhpNamedElement
-{
+public interface PhpTraitUseRule extends PhpNamedElement {
 
-	PhpTraitUseRule[] EMPTY = new PhpTraitUseRule[0];
-	ArrayFactory<PhpTraitUseRule> ARRAY_FACTORY = count -> count == 0 ? EMPTY : new PhpTraitUseRule[count];
+    PhpTraitUseRule[] EMPTY = new PhpTraitUseRule[0];
+    ArrayFactory<PhpTraitUseRule> ARRAY_FACTORY = count -> count == 0 ? EMPTY : new PhpTraitUseRule[count];
 
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof PhpTraitUseRule;
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof PhpTraitUseRule;
 
-	@Nullable
-	Method getOriginal();
+    @Nullable
+    Method getOriginal();
 
-	@Nullable
-	MethodReference getOriginalReference();
+    @Nullable
+    MethodReference getOriginalReference();
 
-	@Nullable
-	ClassReference getOverride();
+    @Nullable
+    ClassReference getOverride();
 
-	@Nullable
-	String getAlias();
+    @Nullable
+    String getAlias();
 
-	boolean isInsteadOf();
+    boolean isInsteadOf();
 
-	List<Method> getMethods();
+    List<Method> getMethods();
 
-	@Nonnull
-	PhpModifier.Access getAccess();
+    @Nonnull
+    PhpModifier.Access getAccess();
 
-	String[] getTraitNames();
+    String[] getTraitNames();
 }

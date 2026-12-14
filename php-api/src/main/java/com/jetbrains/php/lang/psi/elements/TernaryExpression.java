@@ -13,12 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * {@code condition ? trueVariant : falseVariant}, and the short {@code condition ?: falseVariant}
@@ -26,24 +26,23 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 2026-10-26
  */
-public interface TernaryExpression extends PhpExpression
-{
-	Condition<PsiElement> INSTANCEOF = e -> e instanceof TernaryExpression;
+public interface TernaryExpression extends PhpExpression {
+    Predicate<PsiElement> INSTANCEOF = e -> e instanceof TernaryExpression;
 
-	@Nullable
-	PhpPsiElement getCondition();
+    @Nullable
+    PhpPsiElement getCondition();
 
-	/**
-	 * @return the value when the condition holds, the condition itself for {@code ?:}
-	 */
-	@Nullable
-	PhpPsiElement getTrueVariant();
+    /**
+     * @return the value when the condition holds, the condition itself for {@code ?:}
+     */
+    @Nullable
+    PhpPsiElement getTrueVariant();
 
-	@Nullable
-	PhpPsiElement getFalseVariant();
+    @Nullable
+    PhpPsiElement getFalseVariant();
 
-	/**
-	 * @return true for {@code ?:}
-	 */
-	boolean isShort();
+    /**
+     * @return true for {@code ?:}
+     */
+    boolean isShort();
 }

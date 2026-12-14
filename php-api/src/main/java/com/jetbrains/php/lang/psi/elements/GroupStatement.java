@@ -13,19 +13,20 @@
 // limitations under the License.
 package com.jetbrains.php.lang.psi.elements;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nonnull;
-public interface GroupStatement extends Statement
-{
-	Condition<PsiElement> INSTANCEOF = e -> e instanceof GroupStatement;
 
-	@Nonnull
-	default PsiElement[] getStatements()
-	{
-		PsiElement[] children = PsiTreeUtil.getChildrenOfType(this, PhpPsiElement.class);
-		return children != null ? children : Statement.EMPTY_ARRAY;
-	}
+import java.util.function.Predicate;
+
+public interface GroupStatement extends Statement {
+    Predicate<PsiElement> INSTANCEOF = e -> e instanceof GroupStatement;
+
+    @Nonnull
+    @RequiredReadAction
+    default PsiElement[] getStatements() {
+        PsiElement[] children = PsiTreeUtil.getChildrenOfType(this, PhpPsiElement.class);
+        return children != null ? children : Statement.EMPTY_ARRAY;
+    }
 }

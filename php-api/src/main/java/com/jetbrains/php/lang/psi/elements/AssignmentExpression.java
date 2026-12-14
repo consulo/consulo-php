@@ -13,12 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * {@code $variable = value}, also {@code $a .= x} ({@link SelfAssignmentExpression})
@@ -26,16 +26,15 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 2026-10-26
  */
-public interface AssignmentExpression extends PhpExpression
-{
-	Condition<PsiElement> INSTANCEOF = e -> e instanceof AssignmentExpression;
+public interface AssignmentExpression extends PhpExpression {
+    Predicate<PsiElement> INSTANCEOF = e -> e instanceof AssignmentExpression;
 
-	/**
-	 * @return the assigned target: a variable, field, array element or destructuring list
-	 */
-	@Nullable
-	PhpPsiElement getVariable();
+    /**
+     * @return the assigned target: a variable, field, array element or destructuring list
+     */
+    @Nullable
+    PhpPsiElement getVariable();
 
-	@Nullable
-	PhpPsiElement getValue();
+    @Nullable
+    PhpPsiElement getValue();
 }

@@ -14,27 +14,26 @@
 package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * {@code getKey()=>getValue()}
  * both methods will return inner expression, not wrapping ARRAY_KEY/ARRAY_VALUE nodes.
  */
-public interface ArrayHashElement extends PhpExpression
-{
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof ArrayHashElement;
+public interface ArrayHashElement extends PhpExpression {
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof ArrayHashElement;
 
-	/**
-	 * The key expression, not its {@code ARRAY_KEY} wrapper
-	 */
-	@Nullable
-	PhpPsiElement getKey();
+    /**
+     * The key expression, not its {@code ARRAY_KEY} wrapper
+     */
+    @Nullable
+    PhpPsiElement getKey();
 
-	/**
-	 * The value expression, not its {@code ARRAY_VALUE} wrapper
-	 */
-	@Nullable
-	PhpPsiElement getValue();
+    /**
+     * The value expression, not its {@code ARRAY_VALUE} wrapper
+     */
+    @Nullable
+    PhpPsiElement getValue();
 }

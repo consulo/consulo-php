@@ -14,14 +14,13 @@
 package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nullable;
 
-public interface NewExpression extends PhpExpression, ParameterListOwner
-{
-	Condition<PsiElement> INSTANCEOF = e -> e instanceof NewExpression;
+import java.util.function.Predicate;
 
-	@Nullable
-	ClassReference getClassReference();
+public interface NewExpression extends PhpExpression, ParameterListOwner {
+    Predicate<PsiElement> INSTANCEOF = e -> e instanceof NewExpression;
+
+    @Nullable
+    ClassReference getClassReference();
 }

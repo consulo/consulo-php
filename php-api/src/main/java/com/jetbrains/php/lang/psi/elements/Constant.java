@@ -14,19 +14,18 @@
 package com.jetbrains.php.lang.psi.elements;
 
 import consulo.language.psi.PsiElement;
-import consulo.util.lang.function.Condition;
-
 import jakarta.annotation.Nullable;
 
-public interface Constant extends PhpNamedElement, RWAccess
-{
-	Condition<PsiElement> INSTANCEOF = use -> use instanceof Constant;
+import java.util.function.Predicate;
 
-	@Nullable
-	PsiElement getValue();
+public interface Constant extends PhpNamedElement, RWAccess {
+    Predicate<PsiElement> INSTANCEOF = use -> use instanceof Constant;
 
-	@Nullable
-	String getValuePresentation();
+    @Nullable
+    PsiElement getValue();
 
-	boolean isCaseSensitive();
+    @Nullable
+    String getValuePresentation();
+
+    boolean isCaseSensitive();
 }
