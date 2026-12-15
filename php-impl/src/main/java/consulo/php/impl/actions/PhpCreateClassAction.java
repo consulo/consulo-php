@@ -68,7 +68,7 @@ public class PhpCreateClassAction extends CreateFileFromTemplateAction {
 
             final VirtualFile virtualFile = psiFile.getVirtualFile();
             if (virtualFile != null) {
-                FileEditorManager.getInstance(project).openFile(virtualFile, true);
+                FileEditorManager.getInstance(project).openFileAsync(virtualFile, true);
                 if (defaultTemplateProperty != null) {
                     ProjectPropertiesComponent.getInstance(project).setValue(defaultTemplateProperty, template.getName());
                 }

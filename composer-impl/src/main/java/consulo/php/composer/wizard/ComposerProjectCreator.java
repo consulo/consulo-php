@@ -103,7 +103,7 @@ public final class ComposerProjectCreator {
                 linkAndImport(project, directory.toString(), request.composerExecutable());
                 VirtualFile composerJson = contentRoot.findChild(ComposerConstants.COMPOSER_JSON);
                 if (composerJson != null) {
-                    FileEditorManager.getInstance(project).openFile(composerJson, true);
+                    FileEditorManager.getInstance(project).openFileAsync(composerJson, true);
                 }
             });
         });

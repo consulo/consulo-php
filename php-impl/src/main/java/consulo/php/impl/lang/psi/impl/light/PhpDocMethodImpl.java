@@ -15,6 +15,7 @@
  */
 package consulo.php.impl.lang.psi.impl.light;
 
+import consulo.navigation.NavigateOptions;
 import com.jetbrains.php.lang.PhpLanguage;
 import com.jetbrains.php.lang.documentation.phpdoc.psi.PhpDocComment;
 import com.jetbrains.php.lang.documentation.phpdoc.psi.tags.PhpDocTag;
@@ -153,8 +154,8 @@ public class PhpDocMethodImpl extends LightElement implements Method {
 
     @Override
     @RequiredReadAction
-    public boolean canNavigateToSource() {
-        return true;
+    public NavigateOptions calcNavigateOptions() {
+        return NavigateOptions.of(super.calcNavigateOptions().canNavigate(), true);
     }
 
     @Nullable

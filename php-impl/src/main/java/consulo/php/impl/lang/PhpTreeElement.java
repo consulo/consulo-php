@@ -1,5 +1,9 @@
 package consulo.php.impl.lang;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import consulo.fileEditor.structureView.StructureViewTreeElement;
 import consulo.fileEditor.structureView.tree.TreeElement;
 import consulo.language.icon.IconDescriptorUpdaters;
@@ -110,20 +114,16 @@ class PhpTreeElement implements StructureViewTreeElement
 	}
 
 	@Override
-	public void navigate(boolean requestFocus)
+	public Coroutine<NavigationRequest, NavigationResult> navigateAsync()
 	{
-		((Navigatable) myElement).navigate(requestFocus);
+		return ((Navigatable) myElement).navigateAsync();
 	}
 
 	@Override
-	public boolean canNavigate()
+	@RequiredReadAction
+	public NavigateOptions calcNavigateOptions()
 	{
-		return ((Navigatable) myElement).canNavigate();
+		return ((Navigatable) myElement).calcNavigateOptions();
 	}
 
-	@Override
-	public boolean canNavigateToSource()
-	{
-		return ((Navigatable) myElement).canNavigateToSource();
-	}
 }

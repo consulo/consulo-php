@@ -1,5 +1,6 @@
 package consulo.php.impl.lang.psi.impl.light;
 
+import consulo.navigation.NavigateOptions;
 import com.jetbrains.php.lang.PhpLangUtil;
 
 import consulo.language.ast.ASTNode;
@@ -42,8 +43,8 @@ public class PhpLightConstant extends LightElement implements Constant {
 
     @Override
     @RequiredReadAction
-    public boolean canNavigateToSource() {
-        return true;
+    public NavigateOptions calcNavigateOptions() {
+        return NavigateOptions.of(super.calcNavigateOptions().canNavigate(), true);
     }
 
     @Nullable
