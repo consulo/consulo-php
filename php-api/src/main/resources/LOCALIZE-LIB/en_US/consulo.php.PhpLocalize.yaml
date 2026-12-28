@@ -1,5 +1,13 @@
 filetype.description:
   text: PHP files
+code.style.naming.camel.case:
+  text: camelCase
+code.style.naming.section:
+  text: Naming
+code.style.naming.snake.case:
+  text: snake_case
+code.style.naming.variable:
+  text: Variables and properties
 color.settings.name:
   text: PHP
 color.settings.keyword:

@@ -24,6 +24,7 @@ import com.jetbrains.php.lang.psi.elements.PhpClass;
 import com.jetbrains.php.lang.psi.elements.PhpNamespace;
 import com.jetbrains.php.refactoring.PhpNameStyle;
 import com.jetbrains.php.refactoring.PhpNamespaceBraceConverter;
+import com.jetbrains.php.refactoring.PhpNamingStyle;
 import com.jetbrains.php.util.PhpContractUtil;
 import consulo.language.psi.PsiFileFactory;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -53,9 +54,9 @@ public class PhpUtilitiesTest {
     public void testNameStyle() {
         List<String> parts = List.of("form", "Factory", "Interface");
         Assertions.assertEquals(List.of("formFactoryInterface", "factoryInterface", "interface"),
-            PhpNameStyle.DECAPITALIZE.withStyle(PhpNameStyle.CAMEL_CASE).generateNames(parts));
+            PhpNameStyle.DECAPITALIZE.withStyle(PhpNamingStyle.CAMEL_CASE).generateNames(parts));
         Assertions.assertEquals(List.of("form_factory_interface", "factory_interface", "interface"),
-            PhpNameStyle.DECAPITALIZE.withStyle(PhpNameStyle.SNAKE_CASE).generateNames(parts));
+            PhpNameStyle.DECAPITALIZE.withStyle(PhpNamingStyle.SNAKE_CASE).generateNames(parts));
     }
 
     @Test

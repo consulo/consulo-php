@@ -37,15 +37,9 @@ public enum PhpNameStyle
 	 */
 	CAPITALIZE;
 
-	public static final String CAMEL_CASE = "CAMEL_CASE";
-	public static final String SNAKE_CASE = "SNAKE_CASE";
-
-	/**
-	 * @param namingStyle {@link #CAMEL_CASE} or {@link #SNAKE_CASE}, see {@code PhpCodeStyleSettings}
-	 */
-	public NameGenerator withStyle(String namingStyle)
+	public NameGenerator withStyle(PhpNamingStyle namingStyle)
 	{
-		return new NameGenerator(this, SNAKE_CASE.equalsIgnoreCase(namingStyle));
+		return new NameGenerator(this, namingStyle == PhpNamingStyle.SNAKE_CASE);
 	}
 
 	public static final class NameGenerator
